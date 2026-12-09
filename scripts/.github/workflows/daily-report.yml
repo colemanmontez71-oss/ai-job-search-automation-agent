@@ -1,0 +1,39 @@
+
+name: Daily AI Job Search Report
+
+on:
+  schedule:
+    # Runs daily at 8:30 AM Central Standard Time (UTC)
+    - cron: "30 14 * * *"
+
+  # Allows manual execution from GitHub
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  generate-report:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generate daily report
+        run: python scripts/daily_report.py
+
+      - name: Save generated report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/daily-report.md
+          git diff --cached --quiet || (
+            git commit -m "Generate daily job search report" &&
+            git push
+          )
